@@ -1,0 +1,50 @@
+📊 Dataset Details
+
+The proposed credit card fraud detection system uses the Credit Card Fraud Detection Dataset available on Kaggle, which contains real-world anonymized transactions made by European cardholders over a period of two days.
+The dataset is widely used as a benchmark for evaluating machine learning models in fraud detection because of its realistic characteristics and severe class imbalance.
+
+Dataset Information
+Attribute	Details
+Dataset Name	Credit Card Fraud Detection Dataset
+Source	Kaggle (Machine Learning Group – ULB)
+Total Transactions	284,807
+Legitimate Transactions	284,315
+Fraudulent Transactions	492
+Total Features	30
+Input Features	Time, Amount, V1–V28
+Target Variable	Class
+Class Labels	0 = Legitimate, 1 = Fraud
+Dataset Features
+
+The dataset contains 30 input features:
+
+Time – Time elapsed (in seconds) since the first transaction in the dataset.
+Amount – Monetary value of the transaction.
+V1–V28 – Twenty-eight anonymized numerical features obtained using Principal Component Analysis (PCA) to protect sensitive customer and transaction information.
+Class – Target variable indicating whether the transaction is legitimate (0) or fraudulent (1).
+Dataset Characteristics
+Highly imbalanced dataset, with fraudulent transactions accounting for only 0.17% of the total transactions.
+No missing or null values.
+Features V1–V28 are transformed using PCA to preserve privacy while retaining the patterns needed for fraud detection.
+Suitable for binary classification problems.
+Why This Dataset?
+
+This dataset was selected because:
+
+It represents real-world financial transaction data.
+It is a standard benchmark dataset used in fraud detection research.
+It provides a challenging classification task due to extreme class imbalance.
+It allows evaluation of advanced machine learning and ensemble techniques under realistic conditions.
+Class Distribution
+Class	Description	Count	Percentage
+0	Legitimate Transactions	284,315	99.83%
+1	Fraudulent Transactions	492	0.17%
+Data Preprocessing Performed
+
+Before training the models, the following preprocessing steps were applied:
+
+Train-test split using an 80:20 ratio
+Feature scaling using StandardScaler
+Class imbalance handled using SMOTE
+Training of XGBoost, LightGBM, and CatBoost models
+Final prediction using Stacked Generalization (Logistic Regression)
