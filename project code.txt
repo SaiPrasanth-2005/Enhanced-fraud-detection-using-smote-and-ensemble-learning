@@ -1,0 +1,143 @@
+!pip install imbalanced-learn xgboost lightgbm catboost
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split, StratifiedKFold
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import (
+    classification_report,
+    confusion_matrix,
+    roc_auc_score,
+    precision_recall_curve,
+    auc
+)
+
+from imblearn.over_sampling import SMOTE
+
+from xgboost import XGBClassifier
+from lightgbm import LGBMClassifier
+from catboost import CatBoostClassifier
+
+from sklearn.linear_model import LogisticRegression
+
+# Load dataset
+df = pd.read_csv('/content/creditcard.csv')
+
+print(df.shape)
+df.head()
+
+print("Dataset Shape:", df.shape)
+df.info()
+
+sns.countplot(x='Class', data=df)
+plt.title("Class Distribution")
+plt.show()
+
+print(df['Class'].value_counts())
+
+X = df.drop('Class', axis=1)
+y = df['Class']
+
+# Stratified split (important for imbalance)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,
+    stratify=y,
+    random_state=42
+)
+
+print("Train distribution:\n", y_train.value_counts())
+print("Test distribution:\n", y_test.value_counts())
+
+scaler = StandardScaler()
+
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled  = scaler.transform(X_test)
+
+smote = SMOTE(
+    sampling_strategy=0.2,  # keep it realistic
+    random_state=42
+)
+
+X_train_smote, y_train_smote = smote.fit_resample(
+    X_train_scaled, y_train
+)
+
+print("After SMOTE:\n", pd.Series(y_train_smote).value_counts())
+
+xgb_model = XGBClassifier(
+    n_estimators=500,
+    max_depth=6,
+    learning_rate=0.05,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    eval_metric='logloss',
+    random_state=42
+)
+
+lgbm_model = LGBMClassifier(
+    n_estimators=500,
+    max_depth=6,
+    learning_rate=0.05,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    random_state=42
+)
+
+cat_model = CatBoostClassifier(
+    iterations=500,
+    depth=6,
+    learning_rate=0.05,
+    loss_function='Logloss',
+    verbose=0,
+    random_state=42
+)
+
+skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+
+meta_train = np.zeros((X_train_smote.shape[0], 3))
+meta_test  = np.zeros((X_test_scaled.shape[0], 3))
+
+models = [xgb_model, lgbm_model, cat_model]
+
+for i, model in enumerate(models):
+    test_fold_preds = []
+
+    for train_idx, val_idx in skf.split(X_train_smote, y_train_smote):
+        X_tr, X_val = X_train_smote[train_idx], X_train_smote[val_idx]
+        y_tr, y_val = y_train_smote[train_idx], y_train_smote[val_idx]
+
+        model.fit(X_tr, y_tr)
+
+        meta_train[val_idx, i] = model.predict_proba(X_val)[:, 1]
+        test_fold_preds.append(model.predict_proba(X_test_scaled)[:, 1])
+
+    meta_test[:, i] = np.mean(test_fold_preds, axis=0)
+
+meta_model = LogisticRegression(
+    class_weight={0:1, 1:2},
+    max_iter=1000
+)
+meta_model.fit(meta_train, y_train_smote)
+
+final_probs = meta_model.predict_proba(meta_test)[:, 1]
+final_preds = (final_probs >= 0.6).astype(int)
+print(classification_report(y_test, final_preds))
+
+cm = confusion_matrix(y_test, final_preds)
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')
+plt.xlabel("Predicted")
+plt.ylabel("Actual")
+plt.title("Confusion Matrix")
+plt.show()
+
+roc_auc = roc_auc_score(y_test, final_probs)
+
+precision, recall, _ = precision_recall_curve(y_test, final_probs)
+pr_auc = auc(recall, precision)
+
+print("ROC-AUC:", roc_auc)
+print("PR-AUC:", pr_auc)
