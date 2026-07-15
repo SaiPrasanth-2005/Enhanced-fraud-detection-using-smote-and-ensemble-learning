@@ -2,6 +2,8 @@
 
 The proposed credit card fraud detection system uses the Credit Card Fraud Detection Dataset available on Kaggle, which contains real-world anonymized transactions made by European cardholders over a period of two days.
 The dataset is widely used as a benchmark for evaluating machine learning models in fraud detection because of its realistic characteristics and severe class imbalance.
+you can download through this link:
+https://www.kaggle.com/code/gpreda/credit-card-fraud-detection-predictive-models/input
 
 Dataset Information
 Attribute	Details
