@@ -1,0 +1,110 @@
+💻 Implementation
+The proposed Credit Card Fraud Detection System is implemented using Python and several machine learning libraries. The implementation follows a modular pipeline that preprocesses the dataset, handles class imbalance, trains multiple boosting models, combines their predictions through stacked generalization, and evaluates the final model.
+
+The complete implementation consists of the following stages:
+1. Import Required Libraries
+The project begins by importing the necessary Python libraries for data manipulation, visualization, preprocessing, model development, and evaluation.
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+Machine learning libraries used:
+Scikit-learn
+XGBoost
+LightGBM
+CatBoost
+
+Imbalanced-learn (SMOTE)
+2. Load the Dataset
+The Kaggle Credit Card Fraud Detection dataset is loaded using Pandas.
+
+df = pd.read_csv("creditcard.csv")
+The dataset contains transaction details and a target column (Class) indicating whether the transaction is fraudulent or legitimate.
+
+3. Data Preprocessing
+The preprocessing stage prepares the dataset before training.
+It includes:
+
+Checking missing values
+Separating features and target variable
+Train-test splitting
+Feature scaling using StandardScaler
+X = df.drop("Class", axis=1)
+y = df["Class"]
+
+After splitting:
+StandardScaler()
+is used to normalize the feature values.
+
+4. Handling Class Imbalance using SMOTE
+Since fraud cases are very rare, SMOTE is applied only to the training dataset.
+
+smote = SMOTE(
+    sampling_strategy=0.2,
+    random_state=42
+)
+
+X_train_smote, y_train_smote = smote.fit_resample(
+    X_train_scaled,
+    y_train
+)
+SMOTE generates synthetic fraud samples, allowing the models to learn minority-class patterns more effectively.
+
+5. Model Development
+Three advanced gradient boosting models are trained independently.
+
+XGBoost
+xgb = XGBClassifier(...)
+Sequential boosting
+Regularization
+Prevents overfitting
+LightGBM
+lgbm = LGBMClassifier(...)
+Leaf-wise tree growth
+Faster training
+Lower memory usage
+CatBoost
+cat = CatBoostClassifier(...)
+Symmetric trees
+Stable predictions
+Reduced overfitting
+Each model is trained using the balanced training dataset produced by SMOTE.
+
+6. Stacked Generalization
+Instead of selecting a single model, the predictions from all three models are combined using Logistic Regression.
+
+meta_model = LogisticRegression()
+
+The meta-model learns the best combination of predictions from:
+XGBoost
+LightGBM
+CatBoost
+This improves prediction accuracy and robustness.
+
+7. Prediction
+The trained stacked model predicts whether each transaction is:
+
+Legitimate (0)
+Fraudulent (1)
+y_pred = stacked_model.predict(X_test)
+
+8. Model Evaluation
+The final model is evaluated using multiple performance metrics.
+
+classification_report()
+confusion_matrix()
+roc_auc_score()
+average_precision_score()
+
+Metrics include:
+
+Accuracy
+Precision
+Recall
+F1-Score
+ROC-AUC
+PR-AUC
+
+These metrics provide a comprehensive evaluation of fraud detection performance.
